@@ -1,0 +1,62 @@
+# Private AWS CloudTrail logs and raw telemetry (never commit real logs)
+cloudtrail_logs.json
+cloudtrail_logs*.json
+*cloudtrail*.json
+!demo/synthetic_cloudtrail_demo.json
+*private*.json
+raw_logs/
+logs/
+*.log
+*.jsonl
+*.ndjson
+*.gz
+
+# Credentials, profiles, tokens, and environment files
+.env
+.env.*
+!.env.example
+.aws/
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+*credentials*.json
+*secret*
+
+# Virtual environments
+.venv/
+venv/
+env/
+.virtualenv/
+
+# Python caches and build artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.cache/
+*.egg-info/
+dist/
+build/
+
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+*.db-wal
+*.db-shm
+
+# CSV and exported reports
+*.csv
+exports/
+
+# OS and IDE files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

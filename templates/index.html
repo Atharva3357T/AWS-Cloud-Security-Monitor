@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AWS Cloud Security Monitor</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}" />
+  <script defer src="{{ url_for('static', filename='vendor/chart.umd.min.js') }}"></script>
+  <script defer src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</head>
+<body
+  data-default-mode="{{ default_mode }}"
+  data-default-region="{{ default_region }}"
+  data-aws-profile="{{ aws_profile }}"
+  data-auto-refresh-seconds="{{ auto_refresh_seconds }}"
+>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="topbar">
+      <div class="brand-group">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            <path d="M9 12l2 2 4-4" />
+          </svg>
+        </div>
+        <div>
+          <h1>AWS Cloud Security Monitor</h1>
+          <p class="subtitle">Local CloudTrail Telemetry &amp; Rule-Based Risk Analysis</p>
+        </div>
+      </div>
+
+      <div class="header-meta">
+        <!-- Mode & Region Controls -->
+        <div class="source-controls">
+          <div class="mode-switch" role="group" aria-label="Telemetry Source Mode">
+            <button type="button" class="mode-btn" id="btn-mode-offline" data-mode="offline">Offline JSON</button>
+            <button type="button" class="mode-btn" id="btn-mode-live" data-mode="live">Live AWS</button>
+          </div>
+
+          <label class="region-picker" for="select-region" title="AWS Region for CloudTrail LookupEvents">
+            <span>Region</span>
+            <select id="select-region">
+              {% for region_opt in supported_regions %}
+              <option value="{{ region_opt }}" {% if region_opt == default_region %}selected{% endif %}>{{ region_opt }}</option>
+              {% endfor %}
+            </select>
+          </label>
+        </div>
+
+        <div class="status-pills">
+          <span class="pill pill-secure" title="Flask server bound strictly to 127.0.0.1">Localhost Only</span>
+          <span class="pill" id="meta-connection">Status: Offline JSON</span>
+          <span class="pill" id="meta-sync">Last Sync: --</span>
+          <span class="pill" id="meta-auto-refresh" hidden>Auto-Sync: 60s</span>
+          <span class="pill" id="meta-format">Format: Loading...</span>
+        </div>
+
+        <div class="header-actions">
+          <button type="button" class="btn btn-ghost" id="btn-rules">Detection Rules</button>
+          <button type="button" class="btn btn-secondary" id="btn-refresh">
+            <span class="btn-spinner" id="refresh-spinner" hidden></span>
+            Manual Refresh
+          </button>
+          <button type="button" class="btn btn-primary" id="btn-export">Export CSV</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Advisory, Connection Status & Warnings -->
+    <section class="advisory-stack">
+      <div class="advisory-banner" role="note">
+        <span class="advisory-badge">ANALYST NOTICE</span>
+        <span>
+          Severity classifications are rule-based indicators of <strong>potential risk</strong> requiring analyst verification, not confirmed security incidents or attacks. All raw telemetry stays local.
+        </span>
+      </div>
+
+      <div class="status-banner" id="connection-banner" hidden role="status">
+        <span class="status-banner-badge" id="connection-banner-badge">STATUS</span>
+        <span id="connection-banner-text"></span>
+      </div>
+
+      <div class="warning-banner" id="warnings-banner" hidden role="alert">
+        <strong>Telemetry Loader Notice:</strong>
+        <ul id="warnings-list"></ul>
+      </div>
+    </section>
+
+    <!-- KPI Grid -->
+    <section class="kpi-grid" aria-label="Security Overview Metrics">
+      <article class="kpi-card">
+        <div class="kpi-header">
+          <span class="kpi-label">Total Events</span>
+          <span class="kpi-dot dot-cyan"></span>
+        </div>
+        <div class="kpi-value" id="kpi-total">0</div>
+        <div class="kpi-sub" id="kpi-total-sub">Matching current view</div>
+      </article>
+
+      <article class="kpi-card kpi-card-risk">
+        <div class="kpi-header">
+          <span class="kpi-label">High-Risk Events</span>
+          <span class="kpi-dot dot-red"></span>
+        </div>
+        <div class="kpi-value text-risk" id="kpi-high-risk">0</div>
+        <div class="kpi-sub" id="kpi-high-risk-sub">Critical: 0 · High: 0</div>
+      </article>
+
+      <article class="kpi-card">
+        <div class="kpi-header">
+          <span class="kpi-label">Failed Logins</span>
+          <span class="kpi-dot dot-amber"></span>
+        </div>
+        <div class="kpi-value text-amber" id="kpi-failed-logins">0</div>
+        <div class="kpi-sub" id="kpi-failed-sub">Access Denied: 0</div>
+      </article>
+
+      <article class="kpi-card">
+        <div class="kpi-header">
+          <span class="kpi-label">Active AWS Services</span>
+          <span class="kpi-dot dot-emerald"></span>
+        </div>
+        <div class="kpi-value text-emerald" id="kpi-services">0</div>
+        <div class="kpi-sub" id="kpi-services-sub">Root Events: 0</div>
+      </article>
+    </section>
+
+    <!-- Charts Grid -->
+    <section class="charts-grid" aria-label="Telemetry Visualizations">
+      <article class="panel chart-panel chart-timeline">
+        <div class="panel-header">
+          <div>
+            <h2>Activity Timeline</h2>
+            <p class="panel-subtitle" id="timeline-subtitle">Event volume and elevated-risk activity over time (UTC)</p>
+          </div>
+          <span class="pill" id="timeline-granularity">--</span>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="timelineChart"></canvas>
+        </div>
+      </article>
+
+      <article class="panel chart-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Risk Distribution</h2>
+            <p class="panel-subtitle">Rule-classified severity breakdown</p>
+          </div>
+        </div>
+        <div class="chart-wrap chart-wrap-doughnut">
+          <canvas id="riskChart"></canvas>
+        </div>
+      </article>
+
+      <article class="panel chart-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Top Active AWS Services</h2>
+            <p class="panel-subtitle">Click a service bar to filter events</p>
+          </div>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="servicesChart"></canvas>
+        </div>
+      </article>
+    </section>
+
+    <!-- Filters & Recent Event Table -->
+    <section class="panel table-panel" aria-label="CloudTrail Events">
+      <div class="panel-header table-header">
+        <div>
+          <h2>Recent CloudTrail Events</h2>
+          <p class="panel-subtitle" id="table-count-summary">Loading events...</p>
+        </div>
+        <div class="table-controls-right">
+          <label class="inline-field">
+            <span>Rows</span>
+            <select id="filter-page-size">
+              <option value="25" selected>25</option>
+              <option value="50">50</option>
+              <option value="100">100</option>
+            </select>
+          </label>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-clear-filters">Reset Filters</button>
+        </div>
+      </div>
+
+      <div class="filters-grid">
+        <div class="filter-item filter-search">
+          <label for="filter-search">Search</label>
+          <input
+            type="search"
+            id="filter-search"
+            placeholder="Event name, ID, actor, IP, error code, or reason..."
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="filter-item">
+          <label for="filter-severity">Severity</label>
+          <select id="filter-severity">
+            <option value="All">All Severities</option>
+          </select>
+        </div>
+
+        <div class="filter-item">
+          <label for="filter-category">Risk Category</label>
+          <select id="filter-category">
+            <option value="All">All Categories</option>
+          </select>
+        </div>
+
+        <div class="filter-item">
+          <label for="filter-service">AWS Service</label>
+          <select id="filter-service">
+            <option value="All">All Services</option>
+          </select>
+        </div>
+
+        <div class="filter-item">
+          <label for="filter-user-type">User Type</label>
+          <select id="filter-user-type">
+            <option value="All">All Identities</option>
+          </select>
+        </div>
+
+        <div class="filter-item">
+          <label for="filter-read-only">Access Mode</label>
+          <select id="filter-read-only">
+            <option value="all">Read &amp; Write</option>
+            <option value="write">Write / Mutating Only</option>
+            <option value="read_only">Read-Only Only</option>
+          </select>
+        </div>
+
+        <div class="filter-item">
+          <label for="filter-start-date">From (UTC)</label>
+          <input type="date" id="filter-start-date" />
+        </div>
+
+        <div class="filter-item">
+          <label for="filter-end-date">To (UTC)</label>
+          <input type="date" id="filter-end-date" />
+        </div>
+      </div>
+
+      <div class="table-container">
+        <table class="events-table">
+          <thead>
+            <tr>
+              <th><button type="button" class="sort-btn" data-sort="time">Time (UTC) <span class="sort-indicator">▼</span></button></th>
+              <th><button type="button" class="sort-btn" data-sort="severity">Severity <span class="sort-indicator"></span></button></th>
+              <th>Category</th>
+              <th><button type="button" class="sort-btn" data-sort="eventName">Event Name <span class="sort-indicator"></span></button></th>
+              <th><button type="button" class="sort-btn" data-sort="service">Service <span class="sort-indicator"></span></button></th>
+              <th><button type="button" class="sort-btn" data-sort="actor">Actor / Identity <span class="sort-indicator"></span></button></th>
+              <th>Source IP</th>
+              <th>Status / Error</th>
+              <th>Potential Risk Rationale</th>
+            </tr>
+          </thead>
+          <tbody id="events-tbody">
+            <tr>
+              <td colspan="9" class="empty-cell">Loading CloudTrail telemetry...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="pagination-bar">
+        <span class="pagination-info" id="pagination-info">Page 1 of 1</span>
+        <div class="pagination-buttons">
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-prev-page" disabled>Previous</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-next-page" disabled>Next</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Event Detail Modal -->
+  <div class="modal-backdrop" id="event-modal" hidden role="dialog" aria-modal="true" aria-labelledby="modal-event-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <span class="badge" id="modal-severity-badge">--</span>
+          <h3 id="modal-event-title">Event Details</h3>
+          <p class="modal-sub" id="modal-event-subtitle">--</p>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-close-event-modal" aria-label="Close">Close</button>
+      </div>
+      <div class="modal-body" id="modal-event-body"></div>
+    </div>
+  </div>
+
+  <!-- Rules Catalog Modal -->
+  <div class="modal-backdrop" id="rules-modal" hidden role="dialog" aria-modal="true" aria-labelledby="modal-rules-title">
+    <div class="modal-card modal-card-wide">
+      <div class="modal-header">
+        <div>
+          <h3 id="modal-rules-title">Transparent Rule-Based Classification Catalog</h3>
+          <p class="modal-sub">Deterministic rules applied locally to classify potential risk levels</p>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-close-rules-modal" aria-label="Close">Close</button>
+      </div>
+      <div class="modal-body" id="modal-rules-body">Loading rules...</div>
+    </div>
+  </div>
+</body>
+</html>

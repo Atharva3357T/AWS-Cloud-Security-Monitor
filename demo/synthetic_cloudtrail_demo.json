@@ -1,0 +1,324 @@
+{
+  "_comment": "SYNTHETIC DEMO DATASET ONLY - All account IDs (111122223333), ARNs, usernames, resource names, and RFC 5737 documentation IPs (192.0.2.x, 198.51.100.x, 203.0.113.x) are fabricated for public GitHub demonstration.",
+  "Records": [
+    {
+      "eventVersion": "1.11",
+      "userIdentity": {
+        "type": "IAMUser",
+        "principalId": "DEMOUSER0000000000001",
+        "arn": "arn:aws:iam::111122223333:user/demo-sec-analyst",
+        "accountId": "111122223333",
+        "userName": "demo-sec-analyst"
+      },
+      "eventTime": "2026-12-16T06:00:00Z",
+      "eventSource": "signin.amazonaws.com",
+      "eventName": "ConsoleLogin",
+      "awsRegion": "us-east-1",
+      "sourceIPAddress": "203.0.113.10",
+      "userAgent": "Mozilla/5.0 (Demo Synthetic Browser)",
+      "requestParameters": null,
+      "responseElements": { "ConsoleLogin": "Failure" },
+      "additionalEventData": { "MFAUsed": "No" },
+      "errorMessage": "Failed authentication (synthetic demo)",
+      "eventID": "00000000-0000-4000-8000-000000000001",
+      "readOnly": false,
+      "eventType": "AwsConsoleSignIn",
+      "managementEvent": true,
+      "recipientAccountId": "111122223333"
+    },
+    {
+      "eventVersion": "1.11",
+      "userIdentity": {
+        "type": "Root",
+        "principalId": "111122223333",
+        "arn": "arn:aws:iam::111122223333:root",
+        "accountId": "111122223333"
+      },
+      "eventTime": "2026-12-16T05:45:00Z",
+      "eventSource": "ec2.amazonaws.com",
+      "eventName": "AuthorizeSecurityGroupIngress",
+      "awsRegion": "ap-south-1",
+      "sourceIPAddress": "198.51.100.24",
+      "userAgent": "console.ec2.amazonaws.com",
+      "requestParameters": {
+        "groupId": "sg-000000demo000001",
+        "ipPermissions": {
+          "items": [
+            {
+              "ipProtocol": "tcp",
+              "fromPort": 22,
+              "toPort": 22,
+              "ipRanges": { "items": [{ "cidrIp": "0.0.0.0/0" }] }
+            }
+          ]
+        }
+      },
+      "responseElements": { "_return": true },
+      "eventID": "00000000-0000-4000-8000-000000000002",
+      "readOnly": false,
+      "eventType": "AwsApiCall",
+      "managementEvent": true,
+      "recipientAccountId": "111122223333"
+    },
+    {
+      "eventVersion": "1.11",
+      "userIdentity": {
+        "type": "IAMUser",
+        "principalId": "DEMOUSER0000000000002",
+        "arn": "arn:aws:iam::111122223333:user/demo-ops-admin",
+        "accountId": "111122223333",
+        "userName": "demo-ops-admin"
+      },
+      "eventTime": "2026-12-16T05:30:00Z",
+      "eventSource": "iam.amazonaws.com",
+      "eventName": "AttachRolePolicy",
+      "awsRegion": "us-east-1",
+      "sourceIPAddress": "192.0.2.45",
+      "userAgent": "aws-cli/2.x Python/3.10",
+      "requestParameters": {
+        "roleName": "demo-app-role",
+        "policyArn": "arn:aws:iam::aws:policy/ReadOnlyAccess"
+      },
+      "responseElements": null,
+      "eventID": "00000000-0000-4000-8000-000000000003",
+      "readOnly": false,
+      "eventType": "AwsApiCall",
+      "managementEvent": true,
+      "recipientAccountId": "111122223333"
+    },
+    {
+      "eventVersion": "1.11",
+      "userIdentity": {
+        "type": "IAMUser",
+        "principalId": "DEMOUSER0000000000002",
+        "arn": "arn:aws:iam::111122223333:user/demo-ops-admin",
+        "accountId": "111122223333",
+        "userName": "demo-ops-admin"
+      },
+      "eventTime": "2026-12-16T05:15:00Z",
+      "eventSource": "s3.amazonaws.com",
+      "eventName": "DeleteBucket",
+      "awsRegion": "ap-south-1",
+      "sourceIPAddress": "192.0.2.45",
+      "userAgent": "aws-cli/2.x Python/3.10",
+      "requestParameters": { "bucketName": "demo-synthetic-archive-bucket" },
+      "responseElements": null,
+      "eventID": "00000000-0000-4000-8000-000000000004",
+      "readOnly": false,
+      "eventType": "AwsApiCall",
+      "managementEvent": true,
+      "recipientAccountId": "111122223333"
+    },
+    {
+      "eventVersion": "1.11",
+      "userIdentity": {
+        "type": "IAMUser",
+        "principalId": "DEMOUSER0000000000003",
+        "arn": "arn:aws:iam::111122223333:user/demo-developer",
+        "accountId": "111122223333",
+        "userName": "demo-developer"
+      },
+      "eventTime": "2026-12-16T04:50:00Z",
+      "eventSource": "signin.amazonaws.com",
+      "eventName": "ConsoleLogin",
+      "awsRegion": "us-east-1",
+      "sourceIPAddress": "203.0.113.77",
+      "userAgent": "Mozilla/5.0 (Demo Synthetic Browser)",
+      "requestParameters": null,
+      "responseElements": { "ConsoleLogin": "Success" },
+      "additionalEventData": { "MFAUsed": "No" },
+      "eventID": "00000000-0000-4000-8000-000000000005",
+      "readOnly": false,
+      "eventType": "AwsConsoleSignIn",
+      "managementEvent": true,
+      "recipientAccountId": "111122223333"
+    },
+    {
+      "eventVersion": "1.11",
+      "userIdentity": {
+        "type": "AssumedRole",
+        "principalId": "DEMOROLE0000000000001:demo-session",
+        "arn": "arn:aws:sts::111122223333:assumed-role/demo-deployer-role/demo-session",
+        "accountId": "111122223333"
+      },
+      "eventTime": "2026-12-16T04:30:00Z",
+      "eventSource": "cloudtrail.amazonaws.com",
+      "eventName": "StopLogging",
+      "awsRegion": "ap-south-1",
+      "sourceIPAddress": "198.51.100.88",
+      "userAgent": "aws-sdk-python/1.x",
+      "requestParameters": { "name": "demo-management-trail" },
+      "responseElements": null,
+      "eventID": "00000000-0000-4000-8000-000000000006",
+      "readOnly": false,
+      "eventType": "AwsApiCall",
+      "managementEvent": true,
+      "recipientAccountId": "111122223333"
+    },
+    {
+      "eventVersion": "1.11",
+      "userIdentity": {
+        "type": "IAMUser",
+        "principalId": "DEMOUSER0000000000004",
+        "arn": "arn:aws:iam::111122223333:user/demo-readonly-auditor",
+        "accountId": "111122223333",
+        "userName": "demo-readonly-auditor"
+      },
+      "eventTime": "2026-12-15T18:20:00Z",
+      "eventSource": "kms.amazonaws.com",
+      "eventName": "ListKeys",
+      "awsRegion": "ap-south-1",
+      "sourceIPAddress": "192.0.2.99",
+      "userAgent": "aws-cli/2.x",
+      "errorCode": "AccessDenied",
+      "errorMessage": "User is not authorized to perform kms:ListKeys (synthetic demo)",
+      "eventID": "00000000-0000-4000-8000-000000000007",
+      "readOnly": true,
+      "eventType": "AwsApiCall",
+      "managementEvent": true,
+      "recipientAccountId": "111122223333"
+    },
+    {
+      "eventVersion": "1.11",
+      "userIdentity": {
+        "type": "Root",
+        "principalId": "111122223333",
+        "arn": "arn:aws:iam::111122223333:root",
+        "accountId": "111122223333"
+      },
+      "eventTime": "2026-12-15T16:10:00Z",
+      "eventSource": "cloudtrail.amazonaws.com",
+      "eventName": "DescribeTrails",
+      "awsRegion": "ap-south-1",
+      "sourceIPAddress": "198.51.100.24",
+      "userAgent": "Mozilla/5.0 (Demo Synthetic Browser)",
+      "eventID": "00000000-0000-4000-8000-000000000008",
+      "readOnly": true,
+      "eventType": "AwsApiCall",
+      "managementEvent": true,
+      "recipientAccountId": "111122223333"
+    },
+    {
+      "eventVersion": "1.11",
+      "userIdentity": {
+        "type": "IAMUser",
+        "principalId": "DEMOUSER0000000000002",
+        "arn": "arn:aws:iam::111122223333:user/demo-ops-admin",
+        "accountId": "111122223333",
+        "userName": "demo-ops-admin"
+      },
+      "eventTime": "2026-12-15T14:00:00Z",
+      "eventSource": "s3.amazonaws.com",
+      "eventName": "PutBucketPublicAccessBlock",
+      "awsRegion": "ap-south-1",
+      "sourceIPAddress": "192.0.2.45",
+      "userAgent": "aws-cli/2.x",
+      "requestParameters": { "bucketName": "demo-app-assets" },
+      "eventID": "00000000-0000-4000-8000-000000000009",
+      "readOnly": false,
+      "eventType": "AwsApiCall",
+      "managementEvent": true,
+      "recipientAccountId": "111122223333"
+    },
+    {
+      "eventVersion": "1.11",
+      "userIdentity": {
+        "type": "AWSService",
+        "invokedBy": "ec2.amazonaws.com"
+      },
+      "eventTime": "2026-12-15T12:10:00Z",
+      "eventSource": "ec2.amazonaws.com",
+      "eventName": "DeleteNetworkInterface",
+      "awsRegion": "ap-south-1",
+      "sourceIPAddress": "ec2.amazonaws.com",
+      "userAgent": "ec2.amazonaws.com",
+      "requestParameters": { "networkInterfaceId": "eni-000000demo000001" },
+      "eventID": "00000000-0000-4000-8000-000000000010",
+      "readOnly": false,
+      "eventType": "AwsApiCall",
+      "managementEvent": true,
+      "recipientAccountId": "111122223333"
+    },
+    {
+      "eventVersion": "1.11",
+      "userIdentity": {
+        "type": "AssumedRole",
+        "principalId": "DEMOROLE0000000000002:demo-ci",
+        "arn": "arn:aws:sts::111122223333:assumed-role/demo-ci-role/demo-ci",
+        "accountId": "111122223333"
+      },
+      "eventTime": "2026-12-14T19:40:00Z",
+      "eventSource": "dynamodb.amazonaws.com",
+      "eventName": "CreateTable",
+      "awsRegion": "ap-south-1",
+      "sourceIPAddress": "203.0.113.200",
+      "userAgent": "aws-sdk-python/1.x",
+      "requestParameters": { "tableName": "demo-sessions-table" },
+      "eventID": "00000000-0000-4000-8000-000000000011",
+      "readOnly": false,
+      "eventType": "AwsApiCall",
+      "managementEvent": true,
+      "recipientAccountId": "111122223333"
+    },
+    {
+      "eventVersion": "1.11",
+      "userIdentity": {
+        "type": "AssumedRole",
+        "principalId": "DEMOROLE0000000000003:demo-monitor",
+        "arn": "arn:aws:sts::111122223333:assumed-role/security-monitor-role/demo-monitor",
+        "accountId": "111122223333"
+      },
+      "eventTime": "2026-12-14T15:00:00Z",
+      "eventSource": "ec2.amazonaws.com",
+      "eventName": "DescribeInstances",
+      "awsRegion": "ap-south-1",
+      "sourceIPAddress": "192.0.2.15",
+      "userAgent": "Boto3/1.45.1",
+      "eventID": "00000000-0000-4000-8000-000000000012",
+      "readOnly": true,
+      "eventType": "AwsApiCall",
+      "managementEvent": true,
+      "recipientAccountId": "111122223333"
+    },
+    {
+      "eventVersion": "1.11",
+      "userIdentity": {
+        "type": "AssumedRole",
+        "principalId": "DEMOROLE0000000000003:demo-monitor",
+        "arn": "arn:aws:sts::111122223333:assumed-role/security-monitor-role/demo-monitor",
+        "accountId": "111122223333"
+      },
+      "eventTime": "2026-12-14T14:30:00Z",
+      "eventSource": "cloudtrail.amazonaws.com",
+      "eventName": "LookupEvents",
+      "awsRegion": "ap-south-1",
+      "sourceIPAddress": "192.0.2.15",
+      "userAgent": "Boto3/1.45.1",
+      "eventID": "00000000-0000-4000-8000-000000000013",
+      "readOnly": true,
+      "eventType": "AwsApiCall",
+      "managementEvent": true,
+      "recipientAccountId": "111122223333"
+    },
+    {
+      "eventVersion": "1.11",
+      "userIdentity": {
+        "type": "AssumedRole",
+        "principalId": "DEMOROLE0000000000003:demo-monitor",
+        "arn": "arn:aws:sts::111122223333:assumed-role/security-monitor-role/demo-monitor",
+        "accountId": "111122223333"
+      },
+      "eventTime": "2026-12-13T11:20:00Z",
+      "eventSource": "sts.amazonaws.com",
+      "eventName": "GetCallerIdentity",
+      "awsRegion": "ap-south-1",
+      "sourceIPAddress": "192.0.2.15",
+      "userAgent": "Boto3/1.45.1",
+      "eventID": "00000000-0000-4000-8000-000000000014",
+      "readOnly": true,
+      "eventType": "AwsApiCall",
+      "managementEvent": true,
+      "recipientAccountId": "111122223333"
+    }
+  ]
+}
